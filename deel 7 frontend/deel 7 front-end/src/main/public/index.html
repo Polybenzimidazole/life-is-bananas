@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <title>Life Is Bananas - Receptenbeheer</title>
+    <!-- Vue 3 inladen via CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; }
+        .container { display: flex; gap: 3rem; }
+        .column { flex: 1; border-right: 2px solid #ddd; padding-right: 2rem; }
+        .column:last-child { border: none; }
+        input, button { margin: 5px 0; padding: 6px; display: block; width: 100%; }
+        button { cursor: pointer; background: #f0c14b; border: 1px solid #a88734; }
+    </style>
+</head>
+<body>
+<div id="app">
+    <h1>🍌 Recepten Beheer</h1>
+
+    <div class="container">
+        <!-- Kolom 1: Recepten tonen -->
+        <div class="column" id="bekende_recepten">
+            <h2>Recepten</h2>
+            <button id="get-recipes" @click="fetchAllRecipes">Haal alle recepten op</button>
+            <button id="delete-recipes" @click="deleteAll">Verwijder alles</button>
+
+            <ul class="result">
+                <li v-for="recipe in recipes" :key="recipe.id">
+                    <strong>{{ recipe.name }}</strong>: {{ recipe.description }}
+                </li>
+            </ul>
+        </div>
+
+        <!-- Kolom 2: Recept toevoegen -->
+        <div class="column">
+            <h2>Recept toevoegen</h2>
+            <input id="name" v-model="newRecipe.name" placeholder="Naam van het recept">
+            <input id="description" v-model="newRecipe.description" placeholder="Beschrijving">
+            <button id="add-recipe" @click="addRecipe">Voeg recept toe</button>
+            <p id="resultaat_toevoeging">{{ addFeedback }}</p>
+        </div>
+
+        <!-- Kolom 3: Recept opzoeken op ID -->
+        <div class="column">
+            <h2>Recept zoeken</h2>
+            <input id="search_id" v-model="searchId" placeholder="Voer recept ID in">
+            <button id="search-recipe" @click="searchRecipe">Zoek recept</button>
+            <p id="zoek_resultaat">{{ searchResult }}</p>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
