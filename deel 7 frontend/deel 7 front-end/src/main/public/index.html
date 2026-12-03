@@ -12,6 +12,30 @@
         .column:last-child { border: none; }
         input, button { margin: 5px 0; padding: 6px; display: block; width: 100%; }
         button { cursor: pointer; background: #f0c14b; border: 1px solid #a88734; }
+
+        .recipe-item {
+            margin-bottom: 1.5rem;
+            padding: 10px;
+            border: 1px solid #e7e7e7;
+            border-radius: 6px;
+            background-color: #fcfcfc;
+        }
+        .ai-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+        .ai-btn:disabled { background-color: #ccc; cursor: not-allowed; }
+        .ai-review-box {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #eef7ee;
+            border-left: 4px solid #4CAF50;
+            font-size: 0.9em;
+        }
+
     </style>
 </head>
 <body>
@@ -26,9 +50,22 @@
             <button id="delete-recipes" @click="deleteAll">Verwijder alles</button>
 
             <ul class="result">
-                <li v-for="recipe in recipes" :key="recipe.id">
+                <li v-for="recipe in recipes" :key="recipe.id" class="recipe-item">
                     <strong>{{ recipe.name }}</strong>: {{ recipe.description }}
                 </li>
+                <!-- Bouton pour déclencher la review IA -->
+                <button class="ai-btn" @click="analyzeRecipe(recipe)" :disabled="recipe.loading">
+                    <span v-if="recipe.loading">⏳ Analyse IA...</span>
+                    <span v-else>🤖 AI Review</span>
+                </button>
+
+                <!-- Bloc d'affichage des résultats de l'IA -->
+                <div v-if="recipe.aiReview" class="ai-review-box">
+                    <p><strong>Score :</strong> {{ recipe.aiReview.scoreOutOfTen }}/10</p>
+                    <p><strong>Samenvatting :</strong> {{ recipe.aiReview.reviewSummary }}</p>
+                    <p><strong>Verbeterpunten :</strong> {{ recipe.aiReview.improvements }}</p>
+                    <p><strong>Bio-Engineer Advies :</strong> {{ recipe.aiReview.bioEngineerAdvice }}</p>
+                </div>
             </ul>
         </div>
 
