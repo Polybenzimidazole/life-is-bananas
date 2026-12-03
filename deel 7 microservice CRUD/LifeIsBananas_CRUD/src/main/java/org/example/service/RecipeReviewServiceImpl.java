@@ -39,7 +39,7 @@ public class RecipeReviewServiceImpl implements RecipeReviewService {
             Analyze the given recipe name and description, and respond with ONLY a JSON object containing:
             - "reviewSummary": brief executive summary
             - "scoreOutOfTen": integer score from 1 to 10
-            - "improvements": suggested recipe improvements
+          - "improvements": suggested recipe improvements as a non-empty JSON string, not an array or object, maximum 1000 characters
             - "bioEngineerAdvice": technical advice for production
             """;
 
@@ -74,7 +74,13 @@ public class RecipeReviewServiceImpl implements RecipeReviewService {
             JsonNode rootNode = objectMapper.readTree(contentJson);
             reviewInput.setReviewSummary(rootNode.path("reviewSummary").asText());
             reviewInput.setScoreOutOfTen(rootNode.path("scoreOutOfTen").asInt());
-            reviewInput.setImprovements(rootNode.path("improvements").asText());
+            JsonNode improvements = rootNode.path("improvements");
+
+            reviewInput.setImprovements(
+                    improvements.isContainerNode() && !improvements.isEmpty()
+                            ? improvements.toString()
+                            : improvements.asText("")
+            );
         } catch (Exception e) {
             throw new RuntimeException("Error parsing OpenAI JSON response", e);
         }
