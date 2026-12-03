@@ -10,3 +10,6 @@
 deel 5 deployment/nginxhtmlmount/
 deel 5 deployment/nginxetcmount/cert.key
 deel 5 deployment/nginxetcmount/cert.crt
+.idea/misc.xml
+.idea/misc.xml
+.idea/compiler.xml
