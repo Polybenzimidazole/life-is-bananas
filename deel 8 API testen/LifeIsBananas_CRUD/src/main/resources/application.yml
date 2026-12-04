@@ -15,4 +15,4 @@ spring:
 
 openai:
   api:
-    key: sk-placeholder
+    key: ${SPRING_AI_OPENAI_API_KEY}
