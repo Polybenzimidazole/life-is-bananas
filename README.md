@@ -11,6 +11,11 @@ Voor de geautomatiseerde testen van **Project 1, 2, 3 en 4
 Tests-configuraties. De optionele Docker-testopstelling staat in
 [TESTING.md](TESTING.md).
 
+Voor **deel 7 en 8**: de receptenmicroservice, de Node.js/Express-frontend met
+Vue en de **end-to-end-testen met Selenium, Cucumber en Java**, zie
+[deel 8 end-to-end testen/README.md](deel%208%20end-to-end%20testen/README.md).
+De servicetesten van deel 8 staan in `deel 8 servicetesten`.
+
 Voor **Project 1, Project 4 en Deel 5 tegelijk op Docker**, zie
 [DOCKER.md](DOCKER.md). Daar staan de poorten, startcommando's en de aansluiting
 van de nieuwe Deel 5-deployment op de bestaande database.
