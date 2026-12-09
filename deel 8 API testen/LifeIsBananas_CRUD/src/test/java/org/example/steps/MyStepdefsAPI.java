@@ -4,6 +4,7 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import org.example.dao.RecipeReviewRepository;
 import org.example.domain.Recipe;
 import org.example.domain.RecipeReview;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,10 @@ public class MyStepdefsAPI {
     @Autowired
     private WebTestClient webTestClient;
 
+    @Autowired
+    private RecipeReviewRepository recipeReviewRepository;
+
+    private Integer savedId;
     private String theUrl;
     private String theRequestData;
     private WebTestClient.ResponseSpec responseSpec;
@@ -54,6 +59,15 @@ public class MyStepdefsAPI {
                 .exchange();
     }
 
+    @When("the request sends PUT")
+    public void the_request_sends_put() {
+        this.responseSpec = webTestClient.put()
+                .uri(this.theUrl)
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(this.theRequestData)
+                .exchange();
+    }
+
     @When("the request sends DELETE")
     public void the_request_sends_delete() {
         this.responseSpec = webTestClient.delete()
@@ -72,6 +86,9 @@ public class MyStepdefsAPI {
                 break;
             case "204 No Content":
                 this.responseSpec.expectStatus().isNoContent();
+                break;
+            case "400 Bad Request":
+                this.responseSpec.expectStatus().isBadRequest();
                 break;
             case "404 Not Found":
                 this.responseSpec.expectStatus().isNotFound();
@@ -137,5 +154,72 @@ public class MyStepdefsAPI {
 
         assertThat(this.returnedReviews).isNotNull();
         assertThat(this.returnedReviews.size()).isGreaterThanOrEqualTo(0);
+    }
+
+    @Given("a recipe exists with name {string} and description {string}")
+    public void a_recipe_exists(String name, String description) {
+        Recipe recipe = webTestClient.post()
+                .uri("/recipes/add")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(new Recipe(name, description))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(Recipe.class)
+                .returnResult().getResponseBody();
+
+        assertThat(recipe).isNotNull();
+        assertThat(recipe.getId()).isPositive();
+        assertThat(recipe.getName()).isEqualTo(name);
+        assertThat(recipe.getDescription()).isEqualTo(description);
+        this.savedId = recipe.getId();
+    }
+
+    @Given("a request url {string} with the saved id")
+    public void a_request_url_with_the_saved_id(String url) {
+        assertThat(this.savedId).isNotNull();
+        this.theUrl = url + this.savedId;
+    }
+
+    @And("the returned recipe has the saved id, name {string} and description {string}")
+    public void the_returned_recipe_has_saved_details(String name, String description) {
+        this.returnedRecipe = this.responseSpec
+                .expectBody(Recipe.class)
+                .returnResult().getResponseBody();
+
+        assertThat(this.returnedRecipe).isNotNull();
+        assertThat(this.returnedRecipe.getId()).isEqualTo(this.savedId.intValue());
+        assertThat(this.returnedRecipe.getName()).isEqualTo(name);
+        assertThat(this.returnedRecipe.getDescription()).isEqualTo(description);
+    }
+
+    @And("the response body is empty")
+    public void the_response_body_is_empty() {
+        this.responseSpec.expectBody().isEmpty();
+    }
+
+    @Given("a saved recipe review with name {string}, description {string}, summary {string}, score {int} and improvements {string}")
+    public void a_saved_recipe_review(String name, String description, String summary, int score, String improvements) {
+        RecipeReview review = new RecipeReview(name, description);
+        review.setReviewSummary(summary);
+        review.setScoreOutOfTen(score);
+        review.setImprovements(improvements);
+        RecipeReview savedReview = recipeReviewRepository.save(review);
+        assertThat(savedReview.getId()).isPositive();
+        this.savedId = savedReview.getId();
+    }
+
+    @And("the returned review has the saved id, name {string}, description {string}, summary {string}, score {int} and improvements {string}")
+    public void the_returned_review_has_saved_details(String name, String description, String summary, int score, String improvements) {
+        this.returnedReview = this.responseSpec
+                .expectBody(RecipeReview.class)
+                .returnResult().getResponseBody();
+
+        assertThat(this.returnedReview).isNotNull();
+        assertThat(this.returnedReview.getId()).isEqualTo(this.savedId.intValue());
+        assertThat(this.returnedReview.getRecipeName()).isEqualTo(name);
+        assertThat(this.returnedReview.getRecipeDescription()).isEqualTo(description);
+        assertThat(this.returnedReview.getReviewSummary()).isEqualTo(summary);
+        assertThat(this.returnedReview.getScoreOutOfTen()).isEqualTo(score);
+        assertThat(this.returnedReview.getImprovements()).isEqualTo(improvements);
     }
 }

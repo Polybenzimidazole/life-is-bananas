@@ -17,7 +17,7 @@ public class RecipeController {
     private RecipeService recipeService;
 
     @GetMapping("/{id}")
-    public Recipe getRecipe (@PathVariable int id) {
+    public Recipe getRecipe (@PathVariable("id") int id) {
         return recipeService.getRecipe(id);
     }
 
@@ -32,12 +32,12 @@ public class RecipeController {
     }
 
     @PutMapping("update/{id}")
-    public Recipe updateRecipe (@PathVariable int id,  @RequestBody Recipe recipe) {
+    public Recipe updateRecipe (@PathVariable("id") int id,  @RequestBody Recipe recipe) {
         return recipeService.updateRecipe(id, recipe);
     }
 
     @DeleteMapping("delete/{id}")
-    public void deleteRecipe (@PathVariable int id) {
+    public void deleteRecipe (@PathVariable("id") int id) {
         recipeService.deleteRecipe(id);
     }
 

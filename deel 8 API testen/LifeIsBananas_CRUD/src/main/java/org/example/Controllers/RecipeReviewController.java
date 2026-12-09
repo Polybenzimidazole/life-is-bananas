@@ -20,7 +20,7 @@ public class RecipeReviewController {
     }
 
     @GetMapping("/{id}")
-    public RecipeReview getReview(@PathVariable int id) {
+    public RecipeReview getReview(@PathVariable("id") int id) {
         return recipeReviewService.getReview(id);
     }
 
