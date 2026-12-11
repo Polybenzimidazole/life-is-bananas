@@ -1,0 +1,12 @@
+# Draait de microservice zonder MySQL, op een H2-databank in het geheugen.
+# Starten met: mvn spring-boot:run -Dspring-boot.run.profiles=h2
+# Handig voor de end-to-end-testen van deel 8; de gegevens verdwijnen bij het stoppen.
+spring:
+  datasource:
+    url: jdbc:h2:mem:lifeisbananas;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
