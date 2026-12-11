@@ -1,7 +1,7 @@
 import org.springframework.cloud.contract.spec.Contract
 
 Contract.make {
-    description "Devrait retourner une recette spécifique selon son ID (GET /recipes/1)"
+    description "should return recipe by id (GET /recipes/{id})"
 
     request {
         method GET()

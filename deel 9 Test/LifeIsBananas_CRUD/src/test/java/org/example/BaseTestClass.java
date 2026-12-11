@@ -23,7 +23,6 @@ public abstract class BaseTestClass {
 
     @BeforeEach
     public void setup() {
-        // 1. Préparation des données factices (Mocks)
         Recipe recipe1 = new Recipe();
         recipe1.setId(1);
         recipe1.setName("Spaghetti Bolognese");
@@ -39,12 +38,10 @@ public abstract class BaseTestClass {
         newRecipeCreated.setName("Caesarsalade");
         newRecipeCreated.setDescription("Frisse salade met gegrilde kip.");
 
-        // 2. Définition du comportement du service mocké
         Mockito.when(recipeService.getRecipe(1)).thenReturn(recipe1);
         Mockito.when(recipeService.getAllRecipes()).thenReturn(List.of(recipe1, recipe2));
         Mockito.when(recipeService.addRecipe(Mockito.any(Recipe.class))).thenReturn(newRecipeCreated);
 
-        // 3. Initialisation de RestAssuredMockMvc avec votre contrôleur
         RestAssuredMockMvc.standaloneSetup(recipeController);
     }
 }

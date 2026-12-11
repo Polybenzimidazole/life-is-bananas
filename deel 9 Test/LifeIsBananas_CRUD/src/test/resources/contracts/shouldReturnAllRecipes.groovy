@@ -1,7 +1,7 @@
 import org.springframework.cloud.contract.spec.Contract
 
 Contract.make {
-    description "Devrait retourner la liste de toutes les recettes (GET /recipes/all)"
+    description "should return all recipes (GET /recipes/all)"
 
     request {
         method GET()
