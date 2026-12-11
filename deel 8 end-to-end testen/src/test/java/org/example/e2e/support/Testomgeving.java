@@ -6,7 +6,8 @@ import java.time.Duration;
  * Waar de end-to-end-testen de toepassing vinden.
  * <p>
  * Zonder instellingen gaan de testen uit van de standaardpoorten van deel 7:
- * de frontend op 5000 en de receptenmicroservice op 8085. Elke waarde is te
+ * de frontend op 5000, de receptenmicroservice op 8085 en de AI-microservice
+ * op 8086. Elke waarde is te
  * overschrijven met een systeemeigenschap, in IntelliJ als VM-optie
  * ({@code -De2e.headless=true}) of op de Maven-commandolijn.
  */
@@ -27,6 +28,11 @@ public final class Testomgeving {
      */
     public static String apiUrl() {
         return zonderSlashAchteraan(eigenschap("e2e.api.url", "http://localhost:8085"));
+    }
+
+    /** Het adres van de afzonderlijke AI-microservice. */
+    public static String aiApiUrl() {
+        return zonderSlashAchteraan(eigenschap("e2e.ai.api.url", "http://localhost:8086"));
     }
 
     /** Draait Chrome onzichtbaar? Handig op een buildserver. */

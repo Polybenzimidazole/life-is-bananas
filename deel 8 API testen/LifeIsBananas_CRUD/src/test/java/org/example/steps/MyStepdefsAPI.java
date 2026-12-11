@@ -4,9 +4,7 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import org.example.dao.RecipeReviewRepository;
 import org.example.domain.Recipe;
-import org.example.domain.RecipeReview;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -20,9 +18,6 @@ public class MyStepdefsAPI {
     @Autowired
     private WebTestClient webTestClient;
 
-    @Autowired
-    private RecipeReviewRepository recipeReviewRepository;
-
     private Integer savedId;
     private String theUrl;
     private String theRequestData;
@@ -30,8 +25,6 @@ public class MyStepdefsAPI {
 
     private Recipe returnedRecipe;
     private List<Recipe> returnedRecipes;
-    private RecipeReview returnedReview;
-    private List<RecipeReview> returnedReviews;
 
     @Given("a request url {string}")
     public void aRequestUrl(String url) {
@@ -132,30 +125,6 @@ public class MyStepdefsAPI {
         assertThat(this.returnedRecipe).isNotNull();
     }
 
-    // --- Validaties voor RecipeReviewController (AI) ---
-    @And("the returned review has recipe name {string}")
-    public void the_returned_review_has_recipe_name(String expectedRecipeName) {
-        this.returnedReview = this.responseSpec
-                .returnResult(RecipeReview.class)
-                .getResponseBody()
-                .blockFirst();
-
-        assertThat(this.returnedReview).isNotNull();
-        assertThat(this.returnedReview.getRecipeName()).isEqualTo(expectedRecipeName);
-    }
-
-    @And("the response json contains a list of recipe reviews")
-    public void the_response_json_contains_a_list_of_recipe_reviews() {
-        this.returnedReviews = this.responseSpec
-                .returnResult(RecipeReview.class)
-                .getResponseBody()
-                .collectList()
-                .block();
-
-        assertThat(this.returnedReviews).isNotNull();
-        assertThat(this.returnedReviews.size()).isGreaterThanOrEqualTo(0);
-    }
-
     @Given("a recipe exists with name {string} and description {string}")
     public void a_recipe_exists(String name, String description) {
         Recipe recipe = webTestClient.post()
@@ -195,31 +164,5 @@ public class MyStepdefsAPI {
     @And("the response body is empty")
     public void the_response_body_is_empty() {
         this.responseSpec.expectBody().isEmpty();
-    }
-
-    @Given("a saved recipe review with name {string}, description {string}, summary {string}, score {int} and improvements {string}")
-    public void a_saved_recipe_review(String name, String description, String summary, int score, String improvements) {
-        RecipeReview review = new RecipeReview(name, description);
-        review.setReviewSummary(summary);
-        review.setScoreOutOfTen(score);
-        review.setImprovements(improvements);
-        RecipeReview savedReview = recipeReviewRepository.save(review);
-        assertThat(savedReview.getId()).isPositive();
-        this.savedId = savedReview.getId();
-    }
-
-    @And("the returned review has the saved id, name {string}, description {string}, summary {string}, score {int} and improvements {string}")
-    public void the_returned_review_has_saved_details(String name, String description, String summary, int score, String improvements) {
-        this.returnedReview = this.responseSpec
-                .expectBody(RecipeReview.class)
-                .returnResult().getResponseBody();
-
-        assertThat(this.returnedReview).isNotNull();
-        assertThat(this.returnedReview.getId()).isEqualTo(this.savedId.intValue());
-        assertThat(this.returnedReview.getRecipeName()).isEqualTo(name);
-        assertThat(this.returnedReview.getRecipeDescription()).isEqualTo(description);
-        assertThat(this.returnedReview.getReviewSummary()).isEqualTo(summary);
-        assertThat(this.returnedReview.getScoreOutOfTen()).isEqualTo(score);
-        assertThat(this.returnedReview.getImprovements()).isEqualTo(improvements);
     }
 }

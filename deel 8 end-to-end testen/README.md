@@ -2,13 +2,15 @@
 
 Deze testen controleren de volledige keten van deel 7 zoals een gebruiker ze
 ziet. Een echte Chrome klikt door de Vue-pagina, de Node.js/Express-server stuurt
-de verzoeken door naar de receptenmicroservice, en die bewaart ze in de databank.
+de verzoeken door naar de receptenmicroservice of de AI-microservice. Beide
+microservices hebben een eigen databank.
 
 ```
 Cucumber-scenario (Java)
   └─ Selenium ─► Chrome ─► Express-frontend :5000 ─► /api ─► receptenmicroservice :8085 ─► databank
                                                                     ▲
   testgegevens klaarzetten en nakijken via de REST-API ─────────────┘
+  Express-frontend :5000 ─► /api/ai/recipes ─► AI-microservice :8086 ─► OpenAI + eigen databank
 ```
 
 De [servicetesten](../deel%208%20servicetesten) roepen de servicelaag aan in
@@ -24,7 +26,7 @@ heen.
 | Node.js | 18 of hoger (voor de frontend) |
 | Chrome | Selenium Manager haalt zelf de passende chromedriver op |
 
-## 1. De microservice starten (deel 7)
+## 1. De microservices starten (deel 7)
 
 ```powershell
 cd "deel 7 microservice CRUD/LifeIsBananas_CRUD"
@@ -33,6 +35,18 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=h2"
 
 Het profiel `h2` draait op een databank in het geheugen, zonder MySQL. Zonder
 profiel gebruikt de service MySQL zoals in `application.yml`.
+
+Voor de optionele live AI-test start je ook de afzonderlijke AI-microservice
+in een tweede terminal vanuit de hoofdmap van de repository:
+
+```powershell
+cd "deel 7 microservice AI/LifeIsBananas_AI"
+mvn spring-boot:run "-Dspring-boot.run.profiles=h2"
+```
+
+In IntelliJ kun je hiervoor **Deel 7 - Microservice (H2)** en
+**Deel 7 - AI Microservice (H2)** gebruiken. Voor de standaard CRUD-testen
+hoeft de AI-microservice niet te draaien.
 
 > De testen verwijderen **alle recepten** in de service waar ze naar wijzen, en
 > zetten per scenario hun eigen recepten klaar. Gebruik dus geen service met
@@ -48,7 +62,8 @@ npm start
 
 De pagina staat op <http://localhost:5000>. Met omgevingsvariabelen kies je een
 andere poort (`PORT`) of een andere microservice (`RECIPES_API_URL`, standaard
-`http://localhost:8085`).
+`http://localhost:8085`) of AI-microservice (`AI_API_URL`, standaard
+`http://localhost:8086`).
 
 ## 3. De testen draaien
 
@@ -62,7 +77,8 @@ start daarna **Deel 8 - End-to-end testen** of de klasse `EndToEndTestSuite`.
 
 Voor de eerste test controleert de suite of de service en de frontend
 antwoorden. Is er één niet gestart, dan stopt de suite meteen met een melding
-die zegt wat je moet starten.
+die zegt wat je moet starten. Bij een `@live`-scenario wordt ook de
+AI-microservice rechtstreeks en via de frontend gecontroleerd.
 
 Het rapport staat in `target/cucumber-reports/end-to-end.html`. Bij een mislukt
 scenario hangt er een schermafbeelding van de browser aan.
@@ -76,6 +92,7 @@ JUnit-configuratie:
 |---|---|---|
 | `e2e.frontend.url` | `http://localhost:5000` | waar de frontend draait |
 | `e2e.api.url` | `http://localhost:8085` | dezelfde microservice waar de frontend naar doorstuurt |
+| `e2e.ai.api.url` | `http://localhost:8086` | AI-microservice voor de live-test |
 | `e2e.headless` | `false` | `true` laat Chrome onzichtbaar draaien |
 | `e2e.wachttijd` | `10` | seconden wachten op de pagina |
 | `e2e.ai.wachttijd` | `90` | seconden wachten op een AI-beoordeling |
@@ -88,9 +105,9 @@ mvn verify "-De2e.headless=true"
 ### De AI-beoordeling (`@live`)
 
 [recept-beoordelen.feature](src/test/resources/features/recept-beoordelen.feature)
-laat de microservice echt OpenAI aanroepen. Daarvoor moet de service gestart
-zijn met een geldige `SPRING_AI_OPENAI_API_KEY`. Daarom staat dit scenario
-standaard uit, net als `@live` bij de servicetesten:
+laat de AI-microservice echt OpenAI aanroepen. Daarvoor moet de AI-microservice
+gestart zijn met een geldige `SPRING_AI_OPENAI_API_KEY`. Daarom staat dit scenario
+standaard uit. De CRUD-service- en API-testen hebben geen OpenAI-sleutel nodig:
 
 ```powershell
 mvn verify "-Dcucumber.filter.tags=@live"                # enkel de AI-test
@@ -124,7 +141,11 @@ src/test/java/org/example/e2e/
 ├── steps/
 │   └── ReceptenStepDefinitions   Gegeven / Als / Dan, zonder HTML-details
 ├── pageobjects/
-│   └── ReceptenPagina            alle locators, klikken en wachten (Selenium)
+│   ├── ReceptenPagina            toegang tot de pagina
+│   ├── ReceptenLijst             lijst, wijzigen, verwijderen en AI
+│   ├── ToevoegFormulier          recept toevoegen
+│   ├── ZoekFormulier             recept zoeken
+│   └── PaginaHandelingen         gedeelde Selenium-hulpmethodes
 └── support/
     ├── ReceptenService           REST-client voor de microservice (testgegevens)
     ├── Browser                   start en sluit Chrome, schermafbeelding bij fouten
@@ -138,8 +159,8 @@ src/test/resources/
 ```
 
 De lagen zijn dezelfde als in Project 4: de stappen spreken over recepten, het
-page object over knoppen en velden. Krijgt de pagina een andere opmaak, dan
-verandert alleen `ReceptenPagina`.
+page objects over knoppen en velden. Krijgt de pagina een andere opmaak, dan
+veranderen alleen de betrokken page objects.
 
 ## Keuzes die uitleg verdienen
 
@@ -156,7 +177,8 @@ verandert alleen `ReceptenPagina`.
   dan de oude waarde bewaren.
 - **De frontend stuurt `/api` door naar de microservice.** De browser praat
   alleen met de Express-server, dus er zijn geen CORS-problemen, ook niet
-  vanaf `127.0.0.1`, en het adres van de microservice staat op één plaats.
+  vanaf `127.0.0.1`. Express stuurt CRUD-verzoeken naar 8085 en AI-verzoeken
+  naar 8086.
 - **Vue komt uit `node_modules`, niet van een CDN.** De pagina werkt zo ook
   zonder internet en de testen draaien altijd tegen dezelfde Vue-versie.
 
@@ -176,5 +198,5 @@ Nieuw in de frontend: een recept wijzigen en verwijderen, foutmeldingen op de
 pagina in plaats van `alert()`, en een controle op een lege naam en een
 ongeldig id. **"Verwijder alles"** verwijderde vroeger enkel de lijst op het
 scherm. Nu verwijdert het na bevestiging alle recepten in de microservice,
-zoals het commentaar in de oude code al voorzag. In de microservice kwam
-alleen `application-h2.yml` bij.
+zoals het commentaar in de oude code al voorzag. De backend is daarna opgesplitst
+in twee afzonderlijke Spring Boot-microservices met elk een H2-profiel.

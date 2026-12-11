@@ -11,6 +11,7 @@ import java.time.Duration;
  * Controleert voor de eerste test of de receptenservice en de frontend
  * draaien. Zo faalt een vergeten start met één duidelijke melding, in plaats
  * van met een time-out in elk scenario.
+ * De AI-microservice wordt alleen voor een live-scenario gecontroleerd.
  */
 public final class Omgevingscontrole {
 
@@ -35,14 +36,35 @@ public final class Omgevingscontrole {
         }
     }
 
+    public static void controleerAi() {
+        String direct = Testomgeving.aiApiUrl() + "/ai/recipes/all";
+        int status = statusVan(direct, "De AI-microservice antwoordt niet op " + Testomgeving.aiApiUrl()
+                + ". Start eerst Deel 7 - AI Microservice (H2).");
+        if (status != 200) {
+            throw new IllegalStateException(direct + " gaf HTTP " + status
+                    + ". Controleer de AI-microservice.");
+        }
+
+        String viaFrontend = Testomgeving.frontendUrl() + "/api/ai/recipes/all";
+        status = statusVan(viaFrontend);
+        if (status != 200) {
+            throw new IllegalStateException(viaFrontend + " gaf HTTP " + status
+                    + ". Kijk na of AI_API_URL van de frontend naar " + Testomgeving.aiApiUrl() + " wijst.");
+        }
+    }
+
     private static int statusVan(String url) {
+        return statusVan(url, "De frontend antwoordt niet op " + Testomgeving.frontendUrl()
+                + ". Start ze eerst met npm start in 'deel 7 frontend/deel 7 front-end/src/main'.");
+    }
+
+    private static int statusVan(String url, String foutmelding) {
         HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
         try {
             HttpRequest verzoek = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10)).build();
             return http.send(verzoek, HttpResponse.BodyHandlers.discarding()).statusCode();
         } catch (IOException e) {
-            throw new IllegalStateException("De frontend antwoordt niet op " + Testomgeving.frontendUrl()
-                    + ". Start ze eerst met npm start in 'deel 7 frontend/deel 7 front-end/src/main'.", e);
+            throw new IllegalStateException(foutmelding, e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Onderbroken tijdens het controleren van " + url, e);

@@ -11,8 +11,3 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
-
-
-openai:
-  api:
-    key: ${SPRING_AI_OPENAI_API_KEY}

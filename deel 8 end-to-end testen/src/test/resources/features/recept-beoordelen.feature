@@ -1,5 +1,5 @@
 # language: nl
-# Roept via de receptenservice echt OpenAI aan: de service moet gestart zijn met een
+# Roept via de AI-microservice echt OpenAI aan: de service moet gestart zijn met een
 # geldige SPRING_AI_OPENAI_API_KEY. Standaard uitgeschakeld, zie junit-platform.properties.
 @live
 Functionaliteit: Een recept laten beoordelen door de AI via de browser

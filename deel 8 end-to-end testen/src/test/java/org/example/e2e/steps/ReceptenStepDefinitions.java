@@ -46,6 +46,11 @@ public class ReceptenStepDefinitions {
         Omgevingscontrole.controleer(SERVICE);
     }
 
+    @Before(value = "@live", order = 0)
+    public void controleerDatAiDraait() {
+        Omgevingscontrole.controleerAi();
+    }
+
     @Before
     public void openBrowser() {
         driver = Browser.start();

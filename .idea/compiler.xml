@@ -7,9 +7,15 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
+        <module name="Microservice_CRUD_LifeIsBananas (2)" />
+        <module name="Microservice_CRUD_LifeIsBananas (1)" />
+        <module name="Life_is_bananas_API_backend (2)" />
         <module name="Life_is_bananas_API_backend" />
         <module name="Life_is_bananas_API_backend (1)" />
-        <module name="Life_is_bananas_API_backend (2)" />
+        <module name="deel_7_front-end" />
+        <module name="LifeIsBananas_EndToEndTesten" />
+        <module name="Microservice_CRUD_LifeIsBananas" />
+        <module name="Microservice_AI_LifeIsBananas" />
       </profile>
       <profile name="Annotation profile for life-is-bananas" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
@@ -18,10 +24,19 @@
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.40/lombok-1.18.40.jar" />
         </processorPath>
-        <module name="life-is-bananas (3)" />
         <module name="life-is-bananas (2)" />
         <module name="life-is-bananas (4)" />
         <module name="life-is-bananas (1)" />
+      </profile>
+      <profile name="Annotation profile for life-is-bananas (3)" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.40/lombok-1.18.40.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.40/lombok-1.18.40.jar" />
+        </processorPath>
+        <module name="life-is-bananas (3)" />
       </profile>
     </annotationProcessing>
   </component>
@@ -30,6 +45,10 @@
       <module name="Life_is_bananas_API_backend" options="-parameters" />
       <module name="Life_is_bananas_API_backend (1)" options="-parameters" />
       <module name="Life_is_bananas_API_backend (2)" options="-parameters" />
+      <module name="Microservice_AI_LifeIsBananas" options="-parameters" />
+      <module name="Microservice_CRUD_LifeIsBananas" options="-parameters" />
+      <module name="Microservice_CRUD_LifeIsBananas (1)" options="-parameters" />
+      <module name="Microservice_CRUD_LifeIsBananas (2)" options="-parameters" />
       <module name="life-is-bananas (1)" options="-parameters" />
       <module name="life-is-bananas (2)" options="-parameters" />
       <module name="life-is-bananas (3)" options="-parameters" />
