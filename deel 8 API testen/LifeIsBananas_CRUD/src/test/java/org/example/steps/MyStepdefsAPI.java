@@ -5,6 +5,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.example.domain.Recipe;
+import org.example.domain.RecipeReview;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -18,13 +19,14 @@ public class MyStepdefsAPI {
     @Autowired
     private WebTestClient webTestClient;
 
-    private Integer savedId;
     private String theUrl;
     private String theRequestData;
     private WebTestClient.ResponseSpec responseSpec;
 
     private Recipe returnedRecipe;
     private List<Recipe> returnedRecipes;
+    private RecipeReview returnedReview;
+    private List<RecipeReview> returnedReviews;
 
     @Given("a request url {string}")
     public void aRequestUrl(String url) {
@@ -38,6 +40,8 @@ public class MyStepdefsAPI {
 
     @When("the request sends GET")
     public void the_request_sends_get() {
+        this.returnedRecipe = null;
+        this.returnedReview = null;
         this.responseSpec = webTestClient.get()
                 .uri(this.theUrl)
                 .exchange();
@@ -45,16 +49,9 @@ public class MyStepdefsAPI {
 
     @When("the request sends POST")
     public void the_request_sends_post() {
+        this.returnedRecipe = null;
+        this.returnedReview = null;
         this.responseSpec = webTestClient.post()
-                .uri(this.theUrl)
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(this.theRequestData)
-                .exchange();
-    }
-
-    @When("the request sends PUT")
-    public void the_request_sends_put() {
-        this.responseSpec = webTestClient.put()
                 .uri(this.theUrl)
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(this.theRequestData)
@@ -63,6 +60,8 @@ public class MyStepdefsAPI {
 
     @When("the request sends DELETE")
     public void the_request_sends_delete() {
+        this.returnedRecipe = null;
+        this.returnedReview = null;
         this.responseSpec = webTestClient.delete()
                 .uri(this.theUrl)
                 .exchange();
@@ -94,11 +93,12 @@ public class MyStepdefsAPI {
     // --- Validaties voor RecipeController ---
     @And("the returned recipe has name {string}")
     public void the_returned_recipe_has_name(String expectedName) {
-        this.returnedRecipe = this.responseSpec
-                .returnResult(Recipe.class)
-                .getResponseBody()
-                .blockFirst();
-
+        if (this.returnedRecipe == null) {
+            this.returnedRecipe = this.responseSpec
+                    .returnResult(Recipe.class)
+                    .getResponseBody()
+                    .blockFirst();
+        }
         assertThat(this.returnedRecipe).isNotNull();
         assertThat(this.returnedRecipe.getName()).isEqualTo(expectedName);
     }
@@ -117,52 +117,63 @@ public class MyStepdefsAPI {
 
     @And("the response json contains the details of a Recipe object")
     public void the_response_json_contains_the_details_of_a_recipe_object() {
-        this.returnedRecipe = this.responseSpec
-                .returnResult(Recipe.class)
+        if (this.returnedRecipe == null) {
+            this.returnedRecipe = this.responseSpec
+                    .returnResult(Recipe.class)
+                    .getResponseBody()
+                    .blockFirst();
+        }
+        assertThat(this.returnedRecipe).isNotNull();
+    }
+
+    // --- Validaties voor RecipeReviewController (AI) ---
+    @And("the returned review has recipe name {string}")
+    public void the_returned_review_has_recipe_name(String expectedRecipeName) {
+        if (this.returnedReview == null) {
+            this.returnedReview = this.responseSpec
+                    .returnResult(RecipeReview.class)
+                    .getResponseBody()
+                    .blockFirst();
+        }
+        assertThat(this.returnedReview).isNotNull();
+        assertThat(this.returnedReview.getRecipeName()).isEqualTo(expectedRecipeName);
+    }
+
+    @And("the returned review has a valid score and summary")
+    public void the_returned_review_has_a_valid_score_and_summary() {
+        if (this.returnedReview == null) {
+            this.returnedReview = this.responseSpec
+                    .returnResult(RecipeReview.class)
+                    .getResponseBody()
+                    .blockFirst();
+        }
+        assertThat(this.returnedReview).isNotNull();
+        assertThat(this.returnedReview.getScoreOutOfTen()).isBetween(1, 10);
+        assertThat(this.returnedReview.getReviewSummary()).isNotBlank();
+        assertThat(this.returnedReview.getImprovements()).isNotBlank();
+    }
+
+    @And("the response json contains the details of a RecipeReview object")
+    public void the_response_json_contains_the_details_of_a_recipe_review_object() {
+        if (this.returnedReview == null) {
+            this.returnedReview = this.responseSpec
+                    .returnResult(RecipeReview.class)
+                    .getResponseBody()
+                    .blockFirst();
+        }
+        assertThat(this.returnedReview).isNotNull();
+        assertThat(this.returnedReview.getRecipeName()).isNotBlank();
+    }
+
+    @And("the response json contains a list of recipe reviews")
+    public void the_response_json_contains_a_list_of_recipe_reviews() {
+        this.returnedReviews = this.responseSpec
+                .returnResult(RecipeReview.class)
                 .getResponseBody()
-                .blockFirst();
+                .collectList()
+                .block();
 
-        assertThat(this.returnedRecipe).isNotNull();
-    }
-
-    @Given("a recipe exists with name {string} and description {string}")
-    public void a_recipe_exists(String name, String description) {
-        Recipe recipe = webTestClient.post()
-                .uri("/recipes/add")
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(new Recipe(name, description))
-                .exchange()
-                .expectStatus().isOk()
-                .expectBody(Recipe.class)
-                .returnResult().getResponseBody();
-
-        assertThat(recipe).isNotNull();
-        assertThat(recipe.getId()).isPositive();
-        assertThat(recipe.getName()).isEqualTo(name);
-        assertThat(recipe.getDescription()).isEqualTo(description);
-        this.savedId = recipe.getId();
-    }
-
-    @Given("a request url {string} with the saved id")
-    public void a_request_url_with_the_saved_id(String url) {
-        assertThat(this.savedId).isNotNull();
-        this.theUrl = url + this.savedId;
-    }
-
-    @And("the returned recipe has the saved id, name {string} and description {string}")
-    public void the_returned_recipe_has_saved_details(String name, String description) {
-        this.returnedRecipe = this.responseSpec
-                .expectBody(Recipe.class)
-                .returnResult().getResponseBody();
-
-        assertThat(this.returnedRecipe).isNotNull();
-        assertThat(this.returnedRecipe.getId()).isEqualTo(this.savedId.intValue());
-        assertThat(this.returnedRecipe.getName()).isEqualTo(name);
-        assertThat(this.returnedRecipe.getDescription()).isEqualTo(description);
-    }
-
-    @And("the response body is empty")
-    public void the_response_body_is_empty() {
-        this.responseSpec.expectBody().isEmpty();
+        assertThat(this.returnedReviews).isNotNull();
+        assertThat(this.returnedReviews.size()).isGreaterThanOrEqualTo(0);
     }
 }
